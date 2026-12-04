@@ -83,24 +83,26 @@ AI도 사람도 "끝"의 기준이 명확해야 헤매지 않습니다. 기준 �
 
 ### 백엔드
 
-- [ ] FastAPI 서버가 로컬에서 정상 실행된다 (`uvicorn main:app`)
-- [ ] Health Check 기능이 존재해야 한다
-- [ ] `POST /api/convert` 엔드포인트가 존재한다
-- [ ] Upstage Solar-Pro4 API 호출이 정상 작동한다
-- [ ] 수신 대상(4종)에 따라 다른 프롬프트가 적용된다
-- [ ] CORS 설정이 되어 있어 프론트엔드에서 호출 가능하다
-- [ ] `.env` 파일로 API 키를 관리하고, `.gitignore`에 등록되어 있다
-- [ ] FastAPI 서버에 Staic Page(`index.html`) 라우팅 기능이 있어야 한다
-- [ ] Swagger UI(/docs)를 통해 API 문서를 브라우저에서 확인할 수 있다
+- [x] FastAPI 서버가 로컬에서 정상 실행된다 (`uvicorn main:app`)
+- [x] Health Check 기능이 존재해야 한다
+- [x] `POST /api/convert` 엔드포인트가 존재한다
+- [x] Upstage Solar-Pro4 API 호출이 정상 작동한다
+- [x] 수신 대상(4종)에 따라 다른 프롬프트가 적용된다
+- [x] CORS 설정이 되어 있어 프론트엔드에서 호출 가능하다
+- [x] `.env` 파일로 API 키를 관리하고, `.gitignore`에 등록되어 있다
+- [x] FastAPI 서버에 Staic Page(`index.html`) 라우팅 기능이 있어야 한다
+- [x] Swagger UI(/docs)를 통해 API 문서를 브라우저에서 확인할 수 있다
 
 ### 프론트엔드
 
-- [ ] 텍스트 입력창이 있다
-- [ ] 수신 대상 선택 버튼이 있다 (4종)
-- [ ] [변환하기] 버튼 클릭 시 API를 호출한다
-- [ ] 처리 중 로딩 표시가 나타난다
-- [ ] 변환 결과가 화면에 출력된다
-- [ ] [복사하기] 버튼이 작동한다
+- [x] 텍스트 입력창이 있다
+- [x] 수신 대상 선택 버튼이 있다 (4종)
+- [x] [변환하기] 버튼 클릭 시 API를 호출한다
+- [x] 처리 중 로딩 표시가 나타난다
+- [x] 변환 결과가 화면에 출력된다
+- [x] [복사하기] 버튼이 작동한다
+
+> 구현 및 로컬 HTTP·JavaScript 검증 완료. 복사 동작은 클립보드 모의 호출로 확인했으며, 실제 브라우저 검증은 [STEP 3 계획서](docs/plans/step3_plan.md)에 기록했습니다.
 
 ### 배포
 
@@ -203,9 +205,10 @@ PROMPTS = {
 ```
 biztalk_antigravity/
 │
+├── .agents/                    # MCP 설정 및 프로젝트 스킬
 ├── .venv/                      # 가상환경
 ├── backend/
-│   ├── main.py                 # FastAPI 앱 + CORS 설정
+│   ├── main.py                 # FastAPI 앱, CORS, 정적 파일 서빙
 │   ├── routers/
 │   │   └── convert.py          # /api/convert 라우터
 │   ├── services/
@@ -222,9 +225,16 @@ biztalk_antigravity/
 │   │   └── style.css
 │   └── js/
 │       └── app.js
-├── .env                    # API 키 (git 제외)
+├── docs/
+│   └── plans/
+│       ├── step1_plan.md       # STEP 1 환경 준비 실행 계획서
+│       ├── step2_plan.md       # STEP 2 백엔드 구현 실행 계획서
+│       └── step3_plan.md       # STEP 3 프론트엔드 구현 계획 및 검증 결과
+├── .env                        # API 키 (git 제외)
 ├── .gitignore
-└── PRD_업무말투변환기.md
+├── AGENTS.md
+├── PRD_업무말투변환기.md
+└── 개요서_업무말투변환기.md
 ```
 
 ---
@@ -249,7 +259,7 @@ Content-Type: application/json
 
 | 필드 | 타입 | 필수 | 허용값 |
 |------|------|------|--------|
-| `text` | string | ✅ | 1자 이상 |
+| `text` | string | ✅ | 1자 이상, 공백만 입력 불가 |
 | `target_audience` | string | ✅ | `boss` / `colleague` / `client` / `team` |
 
 #### 응답 — 성공 200 OK
@@ -265,7 +275,7 @@ Content-Type: application/json
 #### 응답 — 오류 422
 
 ```json
-{ "detail": "text 필드는 필수입니다." }
+{ "detail": [{ "type": "missing", "loc": ["body", "text"], "msg": "Field required", "input": { "target_audience": "boss" } }] }
 ```
 
 #### 응답 — 오류 500
@@ -290,7 +300,7 @@ FastAPI는 Swagger UI를 기본 제공하므로 서버가 기동 중인 상태�
 
 ## 8. 단계별 구현 순서
 
-### [ ] STEP 1. 환경 준비
+### [x] STEP 1. 환경 준비
 
 1. GitHub 레포지토리 생성 (`biztalk_antigravity`)
 2. 디렉토리 구조 생성
@@ -301,7 +311,7 @@ FastAPI는 Swagger UI를 기본 제공하므로 서버가 기동 중인 상태�
 
 ---
 
-### [ ] STEP 2. 백엔드 구현 
+### [x] STEP 2. 백엔드 구현
 
 > 원칙 2 적용: 구현 전 Solar-Pro4 연동 방식을 먼저 확인하세요.
 * Upstage 공식 문서를 반드시 먼저 확인하세요 [Upstage Console](https://console.upstage.ai/)
@@ -311,7 +321,7 @@ FastAPI는 Swagger UI를 기본 제공하므로 서버가 기동 중인 상태�
 1. `schemas.py` — 데이터 모델 정의(요청/응답 데이터 모델 정의)
 2. `templates.py` — 프롬프트 템플릿 작성(수신 대상별 프롬프트 템플릿 작성)
 3. `tone_converter.py` — 핵심 변환 로직 구현(LangChain + Solar-Pro4 연동)
-    * model="solar-Pro4"
+    * model="solar-pro4"
 4. `convert.py` — API 라우터 구현
 5. `main.py` — 메인 앱 설정(FastAPI 앱 + CORS 설정)
 6. 로컬 서버 실행 및 테스트 (`uvicorn main:app --reload`)
@@ -352,49 +362,16 @@ app.include_router(convert.router, prefix="/api")
 
 ---
 
-### [ ] STEP 3. 프론트엔드 구현
+### [x] STEP 3. 프론트엔드 구현
 
 **구현 순서**
 
 1. `index.html` — HTML 구조 설계(화면 레이아웃 작성)
 2. `style.css` — CSS 스타일링(기본 스타일 적용)
 3. `app.js` — JavaScript 기능 구현(버튼 이벤트 + API 호출 + 결과 출력)
-4. 브라우저 테스트
+4. 로컬 HTTP 및 JavaScript 동작 검증. 실제 브라우저 검증은 브라우저 제어 호스트 연결이 필요합니다.
 
-**핵심 JS 구조 참고**
-
-```javascript
-// app.js
-const API_BASE = "http://localhost:8000"; // 배포 시 실제 URL로 변경
-
-async function convertTone() {
-    const text = document.getElementById("inputText").value;
-    const target = document.querySelector(".target-btn.active")?.dataset.target;
-
-    if (!text || !target) {
-        alert("내용을 입력하고 수신 대상을 선택해주세요.");
-        return;
-    }
-
-    setLoading(true);
-
-    try {
-        const response = await fetch(`${API_BASE}/api/convert`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text, target_audience: target }),
-        });
-
-        const data = await response.json();
-        document.getElementById("outputText").value = data.converted_text;
-
-    } catch (error) {
-        alert("변환 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
-    } finally {
-        setLoading(false);
-    }
-}
-```
+FastAPI가 `/`에서 화면을 제공하며 JavaScript는 같은 출처의 `POST /api/convert`를 호출합니다. 실행 명령과 검증 결과는 [STEP 3 계획서](docs/plans/step3_plan.md)를 참고하세요.
 
 ---
 
@@ -404,7 +381,7 @@ async function convertTone() {
 
 1. GitHub에 전체 코드 푸시
 2. Vercel에서 `frontend/` 디렉토리 연결
-3. `app.js`의 `API_BASE`를 실제 백엔드 URL로 수정
+3. 배포 환경에서 프론트엔드의 `/api/convert` 요청이 백엔드로 전달되도록 연결
 4. 배포 후 실제 URL에서 동작 확인
 
 ---
@@ -492,7 +469,7 @@ cd backend
 uvicorn main:app --reload --port 8000
 
 # 프론트엔드 확인
-# frontend/index.html을 브라우저에서 직접 열거나 VS Code Live Server 사용
+# 브라우저에서 http://localhost:8000/ 접속
 ```
 
 ### Vercel 배포 설정

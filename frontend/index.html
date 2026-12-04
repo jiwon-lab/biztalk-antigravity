@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>업무 말투 변환기</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>업무 말투 변환기</h1>
+      <p>하고 싶은 말을 받는 사람에 맞는 업무 표현으로 바꿔보세요.</p>
+    </header>
+
+    <form id="convert-form" novalidate>
+      <fieldset id="audience">
+        <legend>받는 사람</legend>
+        <div class="audiences">
+          <label><input type="radio" name="target_audience" value="boss" required><span>상사 / 임원</span></label>
+          <label><input type="radio" name="target_audience" value="colleague"><span>타팀 동료</span></label>
+          <label><input type="radio" name="target_audience" value="client"><span>고객 / 외부</span></label>
+          <label><input type="radio" name="target_audience" value="team"><span>팀 내 동료</span></label>
+        </div>
+      </fieldset>
+
+      <label class="field-label" for="original">원문</label>
+      <textarea id="original" rows="5" required placeholder="예) 내일까지 보고서 제출 어려울 것 같음"></textarea>
+      <div class="actions">
+        <button id="convert-button" type="submit">변환하기</button>
+      </div>
+    </form>
+
+    <section aria-labelledby="result-heading">
+      <h2 id="result-heading">변환 결과</h2>
+      <p id="result">변환된 문장이 여기에 표시됩니다.</p>
+      <div class="actions">
+        <button id="copy-button" type="button" disabled>복사하기</button>
+      </div>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>
